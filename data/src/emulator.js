@@ -2213,6 +2213,14 @@ class EmulatorJS {
     screenRecord() {
         const captureFps = this.getSettingValue("screenRecordingFPS") || this.capture.video.fps;
         const captureFormat = this.getSettingValue("screenRecordFormat") || this.capture.video.format;
+        if (
+            typeof MediaRecorder === "undefined" ||
+            !captureFormat ||
+            (typeof MediaRecorder.isTypeSupported === "function" && !MediaRecorder.isTypeSupported("video/" + captureFormat))
+        ) {
+            if (this.debug) console.error("Screen recording is not supported in this browser");
+            return null;
+        }
         const captureUpscale = this.getSettingValue("screenRecordUpscale") || this.capture.video.upscale;
         const captureVideoBitrate = this.getSettingValue("screenRecordVideoBitrate") || this.capture.video.videoBitrate;
         const captureAudioBitrate = this.getSettingValue("screenRecordAudioBitrate") || this.capture.video.audioBitrate;

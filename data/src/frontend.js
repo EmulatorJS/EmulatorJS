@@ -12,6 +12,19 @@ class EJS_Frontend {
         this.canvas = this.ejs.createElement("canvas");
         this.canvas.classList.add("ejs_canvas");
     }
+    getSupportedScreenRecordFormats() {
+        const formats = {
+            "mp4": "mp4",
+            "webm": "webm"
+        };
+        const canCheckType = typeof MediaRecorder !== "undefined" && typeof MediaRecorder.isTypeSupported === "function";
+        for (const format in formats) {
+            if (!canCheckType || !MediaRecorder.isTypeSupported("video/" + format)) {
+                delete formats[format];
+            }
+        }
+        return formats;
+    }
     updatePlayPauseButtons(paused) {
         const [pauseButton, playButton] = this.elements.bottomBar.playPause;
         pauseButton.style.display = paused ? "none" : "";
@@ -699,6 +712,10 @@ class EJS_Frontend {
 
             license.innerText = EJS_license;
         });
+
+        if (Object.keys(this.getSupportedScreenRecordFormats()).length === 0) {
+            startScreenRecording.setAttribute("hidden", "");
+        }
 
         if (this.ejs.config.buttonOpts) {
             if (this.ejs.config.buttonOpts.screenshot.visible === false) screenshot.setAttribute("hidden", "");
@@ -3553,67 +3570,61 @@ class EJS_Frontend {
         }
         addToMenu(this.localization("Screenshot Upscale"), "screenshotUpscale", screenshotUpscales, screenshotUpscale, screenCaptureOptions, true);
 
-        const screenRecordFPS = this.ejs.capture.video.fps.toString();
-        let screenRecordFPSs = {
-            "30": "30",
-            "60": "60"
-        }
-        if (!(screenRecordFPS in screenRecordFPSs)) {
-            screenRecordFPSs[screenRecordFPS] = screenRecordFPS;
-        }
-        addToMenu(this.localization("Screen Recording FPS"), "screenRecordFPS", screenRecordFPSs, screenRecordFPS, screenCaptureOptions, true);
-
-        let screenRecordFormats = {
-            "mp4": "mp4",
-            "webm": "webm"
-        }
-        for (const format in screenRecordFormats) {
-            if (!MediaRecorder.isTypeSupported("video/" + format)) {
-                delete screenRecordFormats[format];
+        const screenRecordFormats = this.getSupportedScreenRecordFormats();
+        if (Object.keys(screenRecordFormats).length > 0) {
+            const screenRecordFPS = this.ejs.capture.video.fps.toString();
+            const screenRecordFPSs = {
+                "30": "30",
+                "60": "60"
             }
-        }
-        if (!(this.ejs.capture.video.format in screenRecordFormats)) {
-            this.ejs.capture.video.format = Object.keys(screenRecordFormats)[0];
-        }
-        addToMenu(this.localization("Screen Recording Format"), "screenRecordFormat", screenRecordFormats, this.ejs.capture.video.format, screenCaptureOptions, true);
+            if (!(screenRecordFPS in screenRecordFPSs)) {
+                screenRecordFPSs[screenRecordFPS] = screenRecordFPS;
+            }
+            addToMenu(this.localization("Screen Recording FPS"), "screenRecordFPS", screenRecordFPSs, screenRecordFPS, screenCaptureOptions, true);
 
-        const screenRecordUpscale = this.ejs.capture.video.upscale.toString();
-        let screenRecordUpscales = {
-            "1": "1x",
-            "2": "2x",
-            "3": "3x",
-            "4": "4x"
-        }
-        if (!(screenRecordUpscale in screenRecordUpscales)) {
-            screenRecordUpscales[screenRecordUpscale] = screenRecordUpscale + "x";
-        }
-        addToMenu(this.localization("Screen Recording Upscale"), "screenRecordUpscale", screenRecordUpscales, screenRecordUpscale, screenCaptureOptions, true);
+            if (!(this.ejs.capture.video.format in screenRecordFormats)) {
+                this.ejs.capture.video.format = Object.keys(screenRecordFormats)[0];
+            }
+            addToMenu(this.localization("Screen Recording Format"), "screenRecordFormat", screenRecordFormats, this.ejs.capture.video.format, screenCaptureOptions, true);
 
-        const screenRecordVideoBitrate = this.ejs.capture.video.videoBitrate.toString();
-        let screenRecordVideoBitrates = {
-            "1048576": "1 Mbit/sec",
-            "2097152": "2 Mbit/sec",
-            "2621440": "2.5 Mbit/sec",
-            "3145728": "3 Mbit/sec",
-            "4194304": "4 Mbit/sec"
-        }
-        if (!(screenRecordVideoBitrate in screenRecordVideoBitrates)) {
-            screenRecordVideoBitrates[screenRecordVideoBitrate] = screenRecordVideoBitrate + " Bits/sec";
-        }
-        addToMenu(this.localization("Screen Recording Video Bitrate"), "screenRecordVideoBitrate", screenRecordVideoBitrates, screenRecordVideoBitrate, screenCaptureOptions, true);
+            const screenRecordUpscale = this.ejs.capture.video.upscale.toString();
+            const screenRecordUpscales = {
+                "1": "1x",
+                "2": "2x",
+                "3": "3x",
+                "4": "4x"
+            }
+            if (!(screenRecordUpscale in screenRecordUpscales)) {
+                screenRecordUpscales[screenRecordUpscale] = screenRecordUpscale + "x";
+            }
+            addToMenu(this.localization("Screen Recording Upscale"), "screenRecordUpscale", screenRecordUpscales, screenRecordUpscale, screenCaptureOptions, true);
 
-        const screenRecordAudioBitrate = this.ejs.capture.video.audioBitrate.toString();
-        let screenRecordAudioBitrates = {
-            "65536": "64 Kbit/sec",
-            "131072": "128 Kbit/sec",
-            "196608": "192 Kbit/sec",
-            "262144": "256 Kbit/sec",
-            "327680": "320 Kbit/sec"
+            const screenRecordVideoBitrate = this.ejs.capture.video.videoBitrate.toString();
+            const screenRecordVideoBitrates = {
+                "1048576": "1 Mbit/sec",
+                "2097152": "2 Mbit/sec",
+                "2621440": "2.5 Mbit/sec",
+                "3145728": "3 Mbit/sec",
+                "4194304": "4 Mbit/sec"
+            }
+            if (!(screenRecordVideoBitrate in screenRecordVideoBitrates)) {
+                screenRecordVideoBitrates[screenRecordVideoBitrate] = screenRecordVideoBitrate + " Bits/sec";
+            }
+            addToMenu(this.localization("Screen Recording Video Bitrate"), "screenRecordVideoBitrate", screenRecordVideoBitrates, screenRecordVideoBitrate, screenCaptureOptions, true);
+
+            const screenRecordAudioBitrate = this.ejs.capture.video.audioBitrate.toString();
+            const screenRecordAudioBitrates = {
+                "65536": "64 Kbit/sec",
+                "131072": "128 Kbit/sec",
+                "196608": "192 Kbit/sec",
+                "262144": "256 Kbit/sec",
+                "327680": "320 Kbit/sec"
+            }
+            if (!(screenRecordAudioBitrate in screenRecordAudioBitrates)) {
+                screenRecordAudioBitrates[screenRecordAudioBitrate] = screenRecordAudioBitrate + " Bits/sec";
+            }
+            addToMenu(this.localization("Screen Recording Audio Bitrate"), "screenRecordAudioBitrate", screenRecordAudioBitrates, screenRecordAudioBitrate, screenCaptureOptions, true);
         }
-        if (!(screenRecordAudioBitrate in screenRecordAudioBitrates)) {
-            screenRecordAudioBitrates[screenRecordAudioBitrate] = screenRecordAudioBitrate + " Bits/sec";
-        }
-        addToMenu(this.localization("Screen Recording Audio Bitrate"), "screenRecordAudioBitrate", screenRecordAudioBitrates, screenRecordAudioBitrate, screenCaptureOptions, true);
 
         checkForEmptyMenu(screenCaptureOptions);
 
