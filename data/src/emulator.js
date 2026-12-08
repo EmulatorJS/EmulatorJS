@@ -1839,7 +1839,7 @@ class EmulatorJS {
             let coreSpecific = localStorage.getItem(this.getLocalStorageKey());
             try {
                 coreSpecific = JSON.parse(coreSpecific);
-                if (coreSpecific && coreSpecific.settings) {
+                if (coreSpecific && coreSpecific.settings && coreSpecific.settings[setting] !== undefined) {
                     return coreSpecific.settings[setting];
                 }
             } catch(e) {
