@@ -651,6 +651,9 @@ class EmulatorJS {
         script.addEventListener("load", () => {
             this.initModule(wasm, thread);
         });
+        script.addEventListener("error", () => {
+            this.startGameError("Error loading EmulatorJS runtime");
+        });
         document.body.appendChild(script);
     }
     getBaseFileName(force) {
