@@ -13,9 +13,9 @@ import "./vendor/socket.io.min.js";
 
 class EmulatorJS {
     getCores() {
-        let rv = CONSTS.cores;
+        const rv = { ...CONSTS.cores };
         if (this.isSafari && this.isMobile) {
-            rv.n64 = rv.n64.reverse();
+            rv.n64 = [...rv.n64].reverse();
         }
         return rv;
     }
