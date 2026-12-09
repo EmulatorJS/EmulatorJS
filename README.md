@@ -39,7 +39,7 @@ EmulatorJS provides a public CDN at `https://cdn.emulatorjs.org/`. You can acces
 
 ```javascript
 // Example Configuration
-const EJS_pathToData = 'https://cdn.emulatorjs.org/<version>/data/';
+window.EJS_pathtodata = 'https://cdn.emulatorjs.org/<version>/data/';
 // Replace <version> with: stable, latest, nightly, etc.
 ```
 
