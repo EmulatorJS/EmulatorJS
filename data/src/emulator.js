@@ -336,6 +336,7 @@ class EmulatorJS {
             return null;
         })();
         this.isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+        this.supportsScreenRecording = typeof MediaRecorder !== "undefined" && typeof HTMLCanvasElement.prototype.captureStream === "function";
 
         this.storage = {}
     
@@ -2211,6 +2212,10 @@ class EmulatorJS {
     }
 
     screenRecord() {
+        if (!this.supportsScreenRecording) {
+            if (this.debug) console.warn("Screen recording is not supported in this browser");
+            return null;
+        }
         const captureFps = this.getSettingValue("screenRecordingFPS") || this.capture.video.fps;
         const captureFormat = this.getSettingValue("screenRecordFormat") || this.capture.video.format;
         const captureUpscale = this.getSettingValue("screenRecordUpscale") || this.capture.video.upscale;
