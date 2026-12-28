@@ -726,7 +726,7 @@ class EJS_Frontend {
         popup.classList.add("ejs_popup_container");
         this.elements.parent.appendChild(popup);
         const title = this.ejs.createElement("h4");
-        title.innerText = this.localization(popupTitle);
+        title.innerText = this.localization(popupTitle) || "";
         const main = this.ejs.createElement("div");
         main.classList.add("ejs_popup_body");
 
