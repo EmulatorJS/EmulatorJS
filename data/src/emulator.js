@@ -226,7 +226,7 @@ class EmulatorJS {
         this.allSettings = {};
         this.initControlVars();
         this.debug = config.debug;
-        if (this.debug || (window.location && ["localhost", "127.0.0.1"].includes(location.hostname))) {
+        if (this.debug) {
             this.checkForUpdates();
         }
         this.netplayEnabled = true;
@@ -657,7 +657,12 @@ class EmulatorJS {
         //Only once game and core is loaded
         if (!this.started && !force) return null;
         if (force && this.config.gameUrl !== "game" && !this.config.gameUrl.startsWith("blob:")) {
-            return this.config.gameUrl.split("/").pop().split("#")[0].split("?")[0];
+            const encoded = this.config.gameUrl.split("/").pop().split("#")[0].split("?")[0];
+            try {
+                return decodeURIComponent(encoded);
+            } catch (e) {
+                return encoded;
+            }
         }
         if (typeof this.config.gameName === "string") {
             const invalidCharacters = /[#<$+%>!`&*'|{}/\\?"=@:^\r\n]/ig;
